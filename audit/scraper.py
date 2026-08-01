@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Site scraper for hudsonmontessori.net — stores raw HTML and Markdown in SQLite."""
+"""Site scraper for hudsonmontessori.net.
+
+The mutable ``pages`` table stores the latest parsed snapshot, including raw
+HTML and Markdown for the audit/reporting tools. Version history stores the
+small comparison record (status, title, URL, error, and content hash) without
+duplicating those large content blobs for every crawl.
+"""
 
 import logging
 import hashlib
@@ -88,6 +94,8 @@ def init_db(conn: sqlite3.Connection) -> None:
             url          TEXT NOT NULL,
             status_code  INTEGER,
             content_type TEXT,
+            -- Kept nullable for compatibility with databases created by an
+            -- older crawler. New runs intentionally leave these columns NULL.
             raw_html     TEXT,
             markdown     TEXT,
             title        TEXT,
@@ -157,7 +165,10 @@ def ensure_legacy_run(conn: sqlite3.Connection) -> None:
                (run_id, url, status_code, content_type, raw_html, markdown,
                 title, final_url, scraped_at, error, content_hash)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (run_id, *row, content_hash),
+            # The original pages table remains the source of the latest
+            # snapshot, but the imported historical run follows the same
+            # metadata-only retention policy as new runs.
+            (run_id, row[0], row[1], row[2], None, None, row[5], row[6], row[7], row[8], content_hash),
         )
     conn.execute(
         """INSERT INTO link_versions
@@ -199,6 +210,17 @@ def finalize_run(conn: sqlite3.Connection, run_id: int) -> None:
     conn.commit()
 
 
+def prune_historical_content(conn: sqlite3.Connection) -> int:
+    """Remove raw HTML/Markdown from historical snapshots, preserving latest pages."""
+    cursor = conn.execute(
+        """UPDATE page_versions
+              SET raw_html=NULL, markdown=NULL
+            WHERE raw_html IS NOT NULL OR markdown IS NOT NULL"""
+    )
+    conn.commit()
+    return cursor.rowcount
+
+
 def record_page(
     conn: sqlite3.Connection,
     run_id: int,
@@ -220,7 +242,10 @@ def record_page(
             final_url, scraped_at, error, content_hash)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
-            run_id, url, status_code, content_type, raw_html, markdown, title,
+            # Version history is deliberately metadata-only. Keep the full
+            # parsed snapshot in the mutable pages table below for the latest
+            # audit, while the hash still detects future content changes.
+            run_id, url, status_code, content_type, None, None, title,
             final_url, scraped_at, error, content_hash,
         ),
     )
@@ -642,5 +667,18 @@ if __name__ == "__main__":
     parser.add_argument("--max-pages", type=int, help="Stop after this many page requests")
     parser.add_argument("--rendered", action="store_true", help="Use Playwright to capture rendered browser content")
     parser.add_argument("--full", action="store_true", help="Crawl all known URLs instead of only unfinished URLs")
+    parser.add_argument(
+        "--prune-history-html",
+        action="store_true",
+        help="Remove raw HTML/Markdown from historical page snapshots and keep latest pages intact",
+    )
     args = parser.parse_args()
-    scrape_site(args.db, max_pages=args.max_pages, rendered=args.rendered, full=args.full)
+    if args.prune_history_html:
+        conn = sqlite3.connect(args.db)
+        init_db(conn)
+        removed = prune_historical_content(conn)
+        conn.execute("VACUUM")
+        conn.close()
+        log.info("Pruned historical content from %d page snapshots", removed)
+    else:
+        scrape_site(args.db, max_pages=args.max_pages, rendered=args.rendered, full=args.full)

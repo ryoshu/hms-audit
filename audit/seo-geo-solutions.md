@@ -205,3 +205,11 @@ From the `audit` directory:
 ```
 
 Each run is stored in `crawl_runs`, with per-page snapshots in `page_versions` and per-run link sets in `link_versions`. The legacy contents of the original `pages` table are imported as the first baseline run automatically. The mutable `pages` and `links` tables continue to represent the latest crawl so existing report commands remain compatible.
+
+Historical page versions intentionally retain metadata and a SHA-256 content hash, not duplicate raw HTML or Markdown. This keeps run-to-run comparisons useful without making the SQLite database grow by the size of every crawl. The latest parsed HTML and Markdown remain in `pages` for report generation. To clean databases created before this policy was enabled, run:
+
+```bash
+.venv/bin/python scraper.py --db site.db --prune-history-html
+```
+
+That command clears only `page_versions.raw_html` and `page_versions.markdown`; it leaves the latest `pages` snapshot, hashes, statuses, titles, links, and crawl metrics intact.

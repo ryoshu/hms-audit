@@ -124,7 +124,47 @@ class AuditTests(unittest.TestCase):
             )
             self.assertEqual(sqlite.execute("SELECT COUNT(*) FROM page_versions").fetchone()[0], 2)
             self.assertEqual(sqlite.execute("SELECT COUNT(*) FROM page_versions WHERE content_hash IS NOT NULL").fetchone()[0], 2)
+            self.assertEqual(
+                sqlite.execute(
+                    "SELECT COUNT(*) FROM page_versions WHERE raw_html IS NOT NULL OR markdown IS NOT NULL"
+                ).fetchone()[0],
+                0,
+            )
+            self.assertGreater(
+                sqlite.execute("SELECT length(raw_html) FROM pages WHERE url=?", (child,)).fetchone()[0],
+                0,
+            )
             sqlite.close()
+
+    def test_prune_historical_content_preserves_latest_snapshot(self):
+        conn = sqlite3.connect(":memory:")
+        scraper.init_db(conn)
+        run_id = scraper.create_run(conn, "requests")
+        scraper.record_page(
+            conn,
+            run_id,
+            url="https://www.hudsonmontessori.net/example",
+            status_code=200,
+            content_type="text/html",
+            raw_html="<html><h1>Example</h1></html>",
+            markdown="# Example",
+            title="Example",
+            final_url="https://www.hudsonmontessori.net/example",
+            error=None,
+        )
+        conn.execute(
+            "UPDATE page_versions SET raw_html='<old>', markdown='# Old' WHERE run_id=?",
+            (run_id,),
+        )
+        conn.commit()
+
+        self.assertEqual(scraper.prune_historical_content(conn), 1)
+        self.assertIsNone(conn.execute("SELECT raw_html FROM page_versions").fetchone()[0])
+        self.assertEqual(
+            conn.execute("SELECT raw_html FROM pages").fetchone()[0],
+            "<html><h1>Example</h1></html>",
+        )
+        conn.close()
 
     def test_empty_report_is_supported(self):
         conn = sqlite3.connect(":memory:")
