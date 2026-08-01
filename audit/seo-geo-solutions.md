@@ -78,6 +78,19 @@ Place `FAQPage` JSON-LD on `/frequently-asked-questions` only. Each `Question` a
 
 The repository includes a small starting example at [faq-schema-example.json](./faq-schema-example.json). Expand it only after the corresponding questions and answers are confirmed on the live page.
 
+### Other schema examples for Wix
+
+The repository also includes Wix-oriented templates in [schema-examples](./schema-examples/README.md):
+
+- `school-entity-homepage.json` for the school/location entity and official profiles
+- `breadcrumb-page.json` for the visible page hierarchy
+- `event-open-house.json` for open houses and other scheduled events
+- `course-program.json` for distinct program pages
+- `article-blog-posting.json` and `author-profile.json` for named authors, credentials, and publication dates
+- `review-testimonial.json` for attributable testimonials, without an invented aggregate rating
+
+Use only the template appropriate to the page. Replace bracketed values from Wix content, keep the stable school `@id` consistent, and remove properties that cannot be verified. The templates and placement guidance are in [schema-examples/README.md](./schema-examples/README.md).
+
 ### 2. Turn important pages into direct-answer resources
 
 Add a concise factual answer near the beginning of each page, followed by supporting details:

@@ -1,0 +1,25 @@
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": "https://www.hudsonmontessori.net/[page-path]#breadcrumbs",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.hudsonmontessori.net/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "[Visible parent section]",
+      "item": "https://www.hudsonmontessori.net/[parent-path]"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "[Visible current page name]",
+      "item": "https://www.hudsonmontessori.net/[page-path]"
+    }
+  ]
+}

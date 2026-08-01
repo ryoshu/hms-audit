@@ -1,0 +1,70 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["EducationalOrganization", "School", "LocalBusiness"],
+      "@id": "https://www.hudsonmontessori.net/#school",
+      "name": "Hudson Montessori School",
+      "url": "https://www.hudsonmontessori.net/",
+      "description": "[One accurate sentence describing the school, Montessori approach, location, and age/grade range.]",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "[Wix-hosted logo URL]"
+      },
+      "image": ["[Wix-hosted exterior or campus image URL]"],
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "10 Regent Street",
+        "addressLocality": "Jersey City",
+        "addressRegion": "NJ",
+        "postalCode": "07302",
+        "addressCountry": "US"
+      },
+      "telephone": "+1-201-516-0700",
+      "email": "[Verified admissions email]",
+      "priceRange": "[Verified price range, or remove this property]",
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": "[Verified latitude]",
+        "longitude": "[Verified longitude]"
+      },
+      "areaServed": [
+        {
+          "@type": "City",
+          "name": "[Verified primary service area]"
+        }
+      ],
+      "educationalLevel": "[Verified age and grade range]",
+      "foundingDate": "[YYYY, if published and verified]",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "[HH:MM]",
+          "closes": "[HH:MM]"
+        }
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "admissions",
+        "telephone": "+1-201-516-0700",
+        "email": "[Verified admissions email]",
+        "availableLanguage": "English"
+      },
+      "sameAs": [
+        "[Official Facebook profile URL]",
+        "[Official Instagram profile URL]",
+        "[Official LinkedIn profile URL]"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.hudsonmontessori.net/#website",
+      "url": "https://www.hudsonmontessori.net/",
+      "name": "Hudson Montessori School",
+      "publisher": {
+        "@id": "https://www.hudsonmontessori.net/#school"
+      }
+    }
+  ]
+}

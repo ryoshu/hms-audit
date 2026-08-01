@@ -1,0 +1,22 @@
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": "https://www.hudsonmontessori.net/[post-path]#article",
+  "mainEntityOfPage": "https://www.hudsonmontessori.net/[post-path]",
+  "headline": "[Exact visible article headline]",
+  "description": "[Accurate summary matching the article's visible introduction.]",
+  "image": ["[Wix-hosted article image URL]"],
+  "datePublished": "[YYYY-MM-DD]",
+  "dateModified": "[YYYY-MM-DD]",
+  "author": {
+    "@type": "Person",
+    "name": "[Named visible author]",
+    "url": "https://www.hudsonmontessori.net/[author-path]",
+    "jobTitle": "[Verified role or credential]"
+  },
+  "publisher": {
+    "@id": "https://www.hudsonmontessori.net/#school"
+  },
+  "articleSection": "[Visible category or topic]",
+  "keywords": ["[Visible topic]", "[Visible topic]"]
+}

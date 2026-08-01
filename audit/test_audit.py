@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import sys
 import tempfile
@@ -90,6 +91,16 @@ class AuditTests(unittest.TestCase):
             "lxml",
         )
         self.assertEqual(jsonld_types(soup), ["School", "LocalBusiness", "Organization"])
+
+    def test_schema_examples_are_valid_json_ld(self):
+        examples = Path(__file__).parent / "schema-examples"
+        files = sorted(examples.glob("*.json"))
+        self.assertGreaterEqual(len(files), 6)
+        for path in files:
+            with self.subTest(path=path.name):
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(data["@context"], "https://schema.org")
+                self.assertTrue(data.get("@type") or data.get("@graph"))
 
     def test_crawler_rebuilds_frontier_after_restart(self):
         with tempfile.TemporaryDirectory() as tmpdir:

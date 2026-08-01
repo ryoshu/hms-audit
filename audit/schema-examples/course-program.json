@@ -1,0 +1,30 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "@id": "https://www.hudsonmontessori.net/[program-path]#course",
+  "name": "[Exact program name, for example: Primary Program]",
+  "description": "[Factual summary of the program, ages/grades served, schedule, and outcomes stated on the page.]",
+  "url": "https://www.hudsonmontessori.net/[program-path]",
+  "provider": {
+    "@id": "https://www.hudsonmontessori.net/#school"
+  },
+  "educationalLevel": "[Verified age or grade band]",
+  "coursePrerequisites": "[Admission prerequisite, or remove this property]",
+  "hasCourseInstance": {
+    "@type": "CourseInstance",
+    "courseMode": "[In-person, online, or hybrid]",
+    "location": {
+      "@type": "Place",
+      "name": "Hudson Montessori School",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "10 Regent Street",
+        "addressLocality": "Jersey City",
+        "addressRegion": "NJ",
+        "postalCode": "07302",
+        "addressCountry": "US"
+      }
+    },
+    "courseWorkload": "[Verified schedule or workload description]"
+  }
+}

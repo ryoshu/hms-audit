@@ -1,0 +1,30 @@
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": "https://www.hudsonmontessori.net/[author-path]#profile",
+  "url": "https://www.hudsonmontessori.net/[author-path]",
+  "name": "[Visible staff member name]",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://www.hudsonmontessori.net/[author-path]#person",
+    "name": "[Visible staff member name]",
+    "image": "[Wix-hosted profile image URL]",
+    "jobTitle": "[Verified job title]",
+    "description": "[Short factual biography visible on the profile page.]",
+    "worksFor": {
+      "@id": "https://www.hudsonmontessori.net/#school"
+    },
+    "alumniOf": "[Verified institution, or remove this property]",
+    "hasCredential": [
+      {
+        "@type": "EducationalOccupationalCredential",
+        "credentialCategory": "[Verified credential or certification]",
+        "recognizedBy": {
+          "@type": "Organization",
+          "name": "[Issuing organization]",
+          "url": "[Issuing organization's authoritative URL]"
+        }
+      }
+    ]
+  }
+}
