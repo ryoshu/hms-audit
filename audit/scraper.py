@@ -25,7 +25,9 @@ DOMAIN = urlparse(BASE_URL).netloc
 DB_PATH = Path(__file__).resolve().parent / "site.db"
 REQUEST_TIMEOUT = 30
 DELAY_RANGE = (1.0, 2.0)
-MAX_RETRIES = 2
+MAX_RETRIES = 1
+SOFT_ERROR_RETRIES = 0
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 USER_AGENT = (
     "Mozilla/5.0 (compatible; HMSAuditBot/1.0; +mailto:rbacon@ryoshu.com)"
 )
@@ -105,6 +107,14 @@ def should_skip(url: str) -> bool:
     return any(path.endswith(ext) for ext in SKIP_EXTENSIONS)
 
 
+def is_retryable_response(response: requests.Response) -> bool:
+    """Catch HTTP errors and hosting-provider error pages returned with status 200."""
+    if response.status_code in RETRYABLE_STATUS_CODES:
+        return True
+    body = (response.text or "")[:4096].lower()
+    return "503 service temporarily unavailable" in body
+
+
 def html_to_markdown(html: str) -> str:
     soup = BeautifulSoup(html, "lxml")
     for tag in soup(["script", "style", "nav", "footer", "header", "noscript"]):
@@ -165,7 +175,17 @@ def scrape_site(db_path: str | Path | None = None) -> None:
         last_error = None
         for attempt in range(MAX_RETRIES + 1):
             try:
-                resp = session.get(url, timeout=REQUEST_TIMEOUT, allow_redirects=True)
+                candidate = session.get(url, timeout=REQUEST_TIMEOUT, allow_redirects=True)
+                if is_retryable_response(candidate):
+                    last_error = RuntimeError(
+                        f"retryable HTTP response {candidate.status_code}"
+                    )
+                    if attempt < SOFT_ERROR_RETRIES:
+                        log.warning("Retryable response for %s; retry %d/%d", url, attempt + 1, SOFT_ERROR_RETRIES)
+                        time.sleep(5)
+                        continue
+                    break
+                resp = candidate
                 break
             except requests.RequestException as exc:
                 last_error = exc

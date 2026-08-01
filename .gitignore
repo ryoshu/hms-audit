@@ -11,6 +11,7 @@
 
 # Scrape database and generated deliverables
 audit/site.db
+audit/archive/
 audit/audit-report.md
 audit/audit-report.pdf
 audit/audit-fixes.xlsx

@@ -50,6 +50,13 @@ class AuditTests(unittest.TestCase):
             "https://www.hudsonmontessori.net/programs",
         )
 
+    def test_soft_error_pages_are_retryable(self):
+        self.assertTrue(
+            scraper.is_retryable_response(
+                FakeResponse("https://example.com", "<title>503 Service Temporarily Unavailable</title>")
+            )
+        )
+
     def test_jsonld_graph_types_are_counted(self):
         soup = BeautifulSoup(
             '<script type="application/ld+json">'
