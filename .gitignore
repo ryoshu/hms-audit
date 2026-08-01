@@ -1,0 +1,16 @@
+# Local operating-system metadata
+.DS_Store
+
+# Python environments and caches
+**/.venv/
+**/__pycache__/
+*.py[cod]
+
+# Local tooling settings
+**/.claude/settings.local.json
+
+# Scrape database and generated deliverables
+audit/site.db
+audit/audit-report.md
+audit/audit-report.pdf
+audit/audit-fixes.xlsx
