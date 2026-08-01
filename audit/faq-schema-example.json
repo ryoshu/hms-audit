@@ -1,0 +1,39 @@
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": "https://www.hudsonmontessori.net/frequently-asked-questions#faq",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What ages does Hudson Montessori serve?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We serve children from 18 months through 8th grade (age 13-14), providing a continuous Montessori education from toddler through primary (preschool) up to middle school."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you offer before- and after-school care?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Before- and after-school care is available for families who need extended-day options. Early drop-off starts at 7:30 a.m., and after-care goes until 6 p.m."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are Hudson Montessori's student-to-teacher ratios?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The ratios are: Little Explorers 1:4; Toddler 1:5; Primary (Preschool/Kindergarten) 1:8; Lower Elementary 1:10; Upper Elementary 1:10; Middle School 1:10."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much is tuition?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Tuition varies by program and grade level. For current tuition rates and enrollment information, visit https://www.hudsonmontessori.net/tuition-and-fees or contact the Admissions Office."
+      }
+    }
+  ]
+}

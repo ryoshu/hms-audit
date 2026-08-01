@@ -15,12 +15,11 @@ from bs4 import BeautifulSoup
 
 
 class FakeResponse:
-    status_code = 200
-    headers = {"Content-Type": "text/html; charset=UTF-8"}
-
-    def __init__(self, url, text):
+    def __init__(self, url, text, status_code=200, headers=None):
         self.url = url
         self.text = text
+        self.status_code = status_code
+        self.headers = headers or {"Content-Type": "text/html; charset=UTF-8"}
 
 
 class FakeSession:
@@ -29,6 +28,8 @@ class FakeSession:
         self.requested = []
 
     def get(self, url, **kwargs):
+        if url.endswith("/robots.txt"):
+            return FakeResponse(url, "User-agent: *\nAllow: /")
         self.requested.append(url)
         return FakeResponse(url, "<html><title>Child</title><h1>Child</h1></html>")
 
@@ -56,6 +57,29 @@ class AuditTests(unittest.TestCase):
                 FakeResponse("https://example.com", "<title>503 Service Temporarily Unavailable</title>")
             )
         )
+        self.assertTrue(
+            scraper.is_retryable_response(
+                FakeResponse("https://example.com", "<html><head><script>load()</script></head></html>")
+            )
+        )
+        self.assertEqual(
+            scraper.rendered_retry_reason(503, "503 Service Temporarily Unavailable", "503 Service Temporarily Unavailable"),
+            "retryable browser response 503",
+        )
+
+    def test_retry_after_header_is_preferred(self):
+        response = FakeResponse(
+            "https://example.com",
+            "",
+            status_code=503,
+            headers={"Retry-After": "12"},
+        )
+        self.assertEqual(scraper.retry_delay(response, 0), 12.0)
+
+    def test_retry_delay_uses_progressive_fallback(self):
+        response = FakeResponse("https://example.com", "", status_code=503)
+        self.assertEqual(scraper.retry_delay(response, 0), 30.0)
+        self.assertEqual(scraper.retry_delay(response, 2), 120.0)
 
     def test_jsonld_graph_types_are_counted(self):
         soup = BeautifulSoup(
@@ -93,6 +117,13 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(fake_session.requested, [child])
             sqlite = sqlite3.connect(db_path)
             self.assertEqual(sqlite.execute("SELECT COUNT(*) FROM pages WHERE status_code=200").fetchone()[0], 2)
+            self.assertEqual(sqlite.execute("SELECT COUNT(*) FROM crawl_runs").fetchone()[0], 2)
+            self.assertEqual(
+                sqlite.execute("SELECT mode FROM crawl_runs ORDER BY id DESC LIMIT 1").fetchone()[0],
+                "requests",
+            )
+            self.assertEqual(sqlite.execute("SELECT COUNT(*) FROM page_versions").fetchone()[0], 2)
+            self.assertEqual(sqlite.execute("SELECT COUNT(*) FROM page_versions WHERE content_hash IS NOT NULL").fetchone()[0], 2)
             sqlite.close()
 
     def test_empty_report_is_supported(self):
